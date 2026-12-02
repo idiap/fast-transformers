@@ -40,6 +40,18 @@ class RecurrentCrossFullAttention(Module):
         self.event_dispatcher = EventDispatcher.get(event_dispatcher)
 
     def forward(self, query, keys, values, key_lengths, state=None):
+        """Attend to keys and values based on the passed in query.
+
+        Arguments
+        ---------
+            query: (N, H, E) The tensor containing the queries
+            keys: (N, S, H, E) The tensor containing the keys
+            values: (N, S, H, D) The tensor containing the values
+            key_lengths: A BaseMask implementation that defines the length of
+                         each key/value sequence
+            state: Optional list `[keys, values]` from a previous step; if not
+                   None, the `keys` and `values` arguments are ignored
+        """
         # Extract some shapes and compute the temperature
         N, H, E = query.shape
         softmax_temp = self.softmax_temp or 1. / sqrt(E)

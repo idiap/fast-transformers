@@ -271,6 +271,30 @@ class TransformerDecoder(Module):
 
     def forward(self, x, memory, x_mask=None, x_length_mask=None,
                 memory_mask=None, memory_length_mask=None):
+        """Apply all transformer decoder layers to the input x using the memory
+        `memory`.
+
+        Arguments
+        ---------
+            x: The input features of shape (N, L, E) where N is the batch size,
+               L is the sequence length (padded) and E is d_model passed in the
+               constructor of each transformer decoder layer.
+            memory: The memory features of shape (N, L', E) where N is the
+                    batch size, L' is the memory's sequence length (padded) and
+                    E is d_model.
+            x_mask: An implementation of fast_transformers.masking.BaseMask
+                    that encodes where each element of x can attend to in x.
+                    Namely the self attention mask.
+            x_length_mask: An implementation of a BaseMask that encodes how
+                           many elements each sequence in the batch consists
+                           of.
+            memory_mask: An implementation of BaseMask that encodes where each
+                         element of x can attend to in the memory. Namely the
+                         cross attention mask.
+            memory_length_mask: An implementation of a BaseMask that encodes how
+                                many elements each memory sequence in the batch
+                                consists of.
+        """
         # Normalize the masks
         N = x.shape[0]
         L = x.shape[1]

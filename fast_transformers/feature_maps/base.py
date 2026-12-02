@@ -38,7 +38,12 @@ class FeatureMap(Module):
     def forward(self, x):
         """Encode x using this feature map. For symmetric feature maps it
         suffices to define this function, but for asymmetric feature maps one
-        needs to define the `forward_queries` and `forward_keys` functions."""
+        needs to define the `forward_queries` and `forward_keys` functions.
+
+        Arguments
+        ---------
+            x: Tensor of shape (..., D) where D equals `query_dims`
+        """
         raise NotImplementedError()
 
     @classmethod
@@ -65,6 +70,12 @@ class ActivationFunctionFeatureMap(FeatureMap):
         return
 
     def forward(self, x):
+        """Apply the activation function to the input tensor.
+
+        Arguments
+        ---------
+            x: Tensor of shape (..., D) where D equals `query_dims`
+        """
         return self.activation_function(x)
 
 

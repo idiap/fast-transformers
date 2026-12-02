@@ -107,6 +107,12 @@ class RandomFourierFeatures(FeatureMap):
         self.register_buffer("omega", omega)
 
     def forward(self, x):
+        """Compute the random Fourier feature map for input `x`.
+
+        Arguments
+        ---------
+            x: Tensor of shape (..., D) where D equals `query_dimensions`
+        """
         x = x * sqrt(self.softmax_temp)
         u = x.unsqueeze(-2).matmul(self.omega).squeeze(-2)
         phi = torch.cat([torch.cos(u), torch.sin(u)], dim=-1)
@@ -152,6 +158,12 @@ class SmoothedRandomFourierFeatures(RandomFourierFeatures):
         self.smoothing = smoothing
 
     def forward(self, x):
+        """Compute the smoothed random Fourier feature map for input `x`.
+
+        Arguments
+        ---------
+            x: Tensor of shape (..., D) where D equals `query_dimensions`
+        """
         y = super().forward(x)
         smoothing = torch.full(
             y.shape[:-1] + (1,),
@@ -216,6 +228,13 @@ class Favor(RandomFourierFeatures):
                            "{!r}.").format(x.shape))
 
     def forward(self, x):
+        """Compute the positive orthogonal random feature map for input `x`.
+
+        Arguments
+        ---------
+            x: Tensor of shape (N, L, H, D) when `stabilize` is True, or
+               (..., D) otherwise, where D equals `query_dimensions`
+        """
         x = x * sqrt(self.softmax_temp)
         norm_x_squared = torch.einsum("...d,...d->...", x, x).unsqueeze(-1)
         u = x.unsqueeze(-2).matmul(self.omega).squeeze(-2)
@@ -281,6 +300,12 @@ class GeneralizedRandomFeatures(RandomFourierFeatures):
         self.kernel_fn = kernel_fn
 
     def forward(self, x):
+        """Compute the generalized random Fourier feature map for input `x`.
+
+        Arguments
+        ---------
+            x: Tensor of shape (..., D) where D equals `query_dimensions`
+        """
         if self.softmax_temp != 1.0:
             x = x * sqrt(self.softmax_temp)
         u = x.unsqueeze(-2).matmul(self.omega).squeeze(-2)
