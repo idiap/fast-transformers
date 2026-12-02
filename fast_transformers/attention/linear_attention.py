@@ -54,6 +54,20 @@ class LinearAttention(Module):
 
     def forward(self, queries, keys, values, attn_mask, query_lengths,
                 key_lengths):
+        """Implements the multihead linear attention.
+
+        Arguments
+        ---------
+            queries: (N, L, H, E) The tensor containing the queries
+            keys: (N, S, H, E) The tensor containing the keys
+            values: (N, S, H, D) The tensor containing the values
+            attn_mask: An implementation of BaseMask that encodes where each
+                       query can attend to
+            query_lengths: An implementation of BaseMask that encodes how
+                           many queries each sequence in the batch consists of
+            key_lengths: An implementation of BaseMask that encodes how
+                         many keys each sequence in the batch consists of
+        """
         # Apply the feature map to the queries and keys
         self.feature_map.new_feature_map(queries.device)
         Q = self.feature_map.forward_queries(queries)

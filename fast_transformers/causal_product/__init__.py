@@ -31,6 +31,15 @@ class CausalDotProduct(torch.autograd.Function):
 
     @staticmethod
     def forward(ctx, Q, K, V):
+        """Compute the causal dot product of queries, keys and values.
+
+        Arguments
+        ---------
+            ctx: Autograd context object
+            Q: (N, H, L, E) The tensor containing the queries
+            K: (N, H, L, E) The tensor containing the keys
+            V: (N, H, L, M) The tensor containing the values
+        """
         # Save the inputs for the gradient computation
         ctx.save_for_backward(Q, K, V)
 

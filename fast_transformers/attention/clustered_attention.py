@@ -25,6 +25,16 @@ from ..hashing import compute_hashes
 class _GroupQueries(torch.autograd.Function):
     @staticmethod
     def forward(ctx, Q, clusters, counts, lengths):
+        """Aggregate queries into cluster centroids.
+
+        Arguments
+        ---------
+            ctx: Autograd context object
+            Q: (N, H, L, E) The sorted query tensor
+            clusters: (N, H, L) Cluster assignment indices per query
+            counts: (N, H, C) Number of queries in each cluster
+            lengths: (N,) Sequence length per sample
+        """
         factors = 1./counts.float()
         q_grouped = clustered_aggregate(Q, clusters, factors, lengths)
         ctx.save_for_backward(clusters, counts, factors)
@@ -42,6 +52,16 @@ class _GroupQueries(torch.autograd.Function):
 class _BroadcastValues(torch.autograd.Function):
     @staticmethod
     def forward(ctx, v_grouped, clusters, counts, lengths):
+        """Broadcast grouped cluster values back to query positions.
+
+        Arguments
+        ---------
+            ctx: Autograd context object
+            v_grouped: (N, H, C, D) The value tensor per cluster
+            clusters: (N, H, L) Cluster assignment indices per query
+            counts: (N, H, C) Number of queries in each cluster
+            lengths: (N,) Sequence length per sample
+        """
         factors = torch.ones_like(counts, dtype=v_grouped.dtype)
         V = clustered_broadcast(v_grouped, clusters, counts, factors)
         ctx.save_for_backward(clusters, counts, factors, lengths)
@@ -136,6 +156,20 @@ class ClusteredAttention(Module):
 
     def forward(self, queries, keys, values, attn_mask, query_lengths,
                 key_lengths):
+        """Implements the multihead clustered attention.
+
+        Arguments
+        ---------
+            queries: (N, L, H, E) The tensor containing the queries
+            keys: (N, S, H, E) The tensor containing the keys
+            values: (N, S, H, D) The tensor containing the values
+            attn_mask: An implementation of BaseMask that encodes where each
+                       query can attend to (must be all ones)
+            query_lengths: An implementation of BaseMask that encodes how
+                           many queries each sequence in the batch consists of
+            key_lengths: An implementation of BaseMask that encodes how
+                         many keys each sequence in the batch consists of
+        """
         # Make sure that there is no attention mask
         assert attn_mask.all_ones, ("Clustered attention cannot use an "
                                     "arbitrary attention mask.")

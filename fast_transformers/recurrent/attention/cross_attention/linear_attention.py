@@ -42,6 +42,19 @@ class RecurrentCrossLinearAttention(Module):
         self.event_dispatcher = EventDispatcher.get(event_dispatcher)
 
     def forward(self, query, keys, values, key_lengths, state=None):
+        """Attend to keys and values with linear attention given a query.
+
+        Arguments
+        ---------
+            query: (N, H, E) The tensor containing the queries
+            keys: (N, S, H, E) The tensor containing the keys
+            values: (N, S, H, M) The tensor containing the values
+            key_lengths: A BaseMask implementation that defines the length of
+                         each key/value sequence
+            state: Optional list `[S, Z]` containing the precomputed key-value
+                   matrix and normalizer; if not None, `keys`, `values` and
+                   `key_lengths` are ignored
+        """
         # If this is a new sequence re initialize the feature map
         if state is None:
             self.feature_map.new_feature_map(query.device)

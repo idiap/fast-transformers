@@ -37,6 +37,18 @@ class LocalDotProduct(torch.autograd.Function):
 
     @staticmethod
     def forward(ctx, queries, keys, attn_mask, key_lengths, local_context):
+        """Compute local dot products within a sliding window around each
+        query.
+
+        Arguments
+        ---------
+            ctx: Autograd context object
+            queries: (N, H, L, E) The tensor containing the queries
+            keys: (N, H, S, E) The tensor containing the keys
+            attn_mask: (L, S) Additive float attention mask tensor
+            key_lengths: (N,) Integer tensor of key sequence lengths
+            local_context: int, Size of the local attention window
+        """
         # Save the inputs for the gradient computation
         ctx.save_for_backward(queries, keys, key_lengths)
         ctx.local_context = local_context
@@ -79,6 +91,14 @@ class LocalWeightedAverage(torch.autograd.Function):
 
     @staticmethod
     def forward(ctx, A, V):
+        """Compute the local weighted average of values.
+
+        Arguments
+        ---------
+            ctx: Autograd context object
+            A: (N, H, L, local_context) Local attention weights tensor
+            V: (N, H, S, D) The tensor containing the values
+        """
         # Save the inputs for the gradient computation
         ctx.save_for_backward(A, V)
 

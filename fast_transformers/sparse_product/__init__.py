@@ -61,6 +61,15 @@ class SparseDotProduct(torch.autograd.Function):
 
     @staticmethod
     def forward(ctx, Q, K, topk):
+        """Compute sparse dot products at the indices given by `topk`.
+
+        Arguments
+        ---------
+            ctx: Autograd context object
+            Q: (N, H, L, E) The tensor containing the queries
+            K: (N, H, S, E) The tensor containing the keys
+            topk: (N, H, L, k) Integer tensor of top-k key indices per query
+        """
         # Save the inputs to compute the gradient
         ctx.save_for_backward(Q, K, topk)
 
@@ -107,6 +116,15 @@ class SparseWeightedAverage(torch.autograd.Function):
 
     @staticmethod
     def forward(ctx, weights, values, topk):
+        """Compute the weighted average over `values` at indices `topk`.
+
+        Arguments
+        ---------
+            ctx: Autograd context object
+            weights: (N, H, L, k) Attention weights for the top-k keys
+            values: (N, H, S, E) The tensor containing the values
+            topk: (N, H, L, k) Integer tensor of top-k key indices per query
+        """
         # Save the tensors to compute the gradient
         ctx.save_for_backward(weights, values, topk)
 
@@ -160,6 +178,18 @@ class ClusteredSparseDotProduct(torch.autograd.Function):
 
     @staticmethod
     def forward(ctx, Q, K, topk, groups, counts, lengths):
+        """Compute clustered sparse dot products at cluster top-k indices.
+
+        Arguments
+        ---------
+            ctx: Autograd context object
+            Q: (N, H, L, E) The tensor containing the queries
+            K: (N, H, S, E) The tensor containing the keys
+            topk: (N, H, C, k) Integer tensor of top-k key indices per cluster
+            groups: (N, H, L) Cluster assignment indices per query
+            counts: (N, H, C) Number of queries in each cluster
+            lengths: (N,) Integer tensor of query sequence lengths
+        """
         # Save the inputs to compute the gradient
         ctx.save_for_backward(Q, K, topk, groups, counts)
 
@@ -284,6 +314,18 @@ class ClusteredSparseWeightedAverage(torch.autograd.Function):
 
     @staticmethod
     def forward(ctx, weights, values, topk, groups, counts):
+        """Compute the weighted average over `values` using cluster top-k
+        indices.
+
+        Arguments
+        ---------
+            ctx: Autograd context object
+            weights: (N, H, L, k) Attention weights for the top-k keys
+            values: (N, H, S, E) The tensor containing the values
+            topk: (N, H, C, k) Integer tensor of top-k key indices per cluster
+            groups: (N, H, L) Cluster assignment indices per query
+            counts: (N, H, C) Number of queries in each cluster
+        """
         # Save the tensors to compute the gradient
         ctx.save_for_backward(weights, values, topk, groups, counts)
 

@@ -51,6 +51,20 @@ class AFTFullAttention(Module):
 
     def forward(self, queries, keys, values, attn_mask, query_lengths,
                 key_lengths):
+        """Implements the full Attention Free Transformer attention.
+
+        Arguments
+        ---------
+            queries: (N, L, H, E) The tensor containing the queries
+            keys: (N, S, H, E) The tensor containing the keys
+            values: (N, S, H, D) The tensor containing the values (with D == E)
+            attn_mask: An implementation of BaseMask that encodes where each
+                       query can attend to
+            query_lengths: An implementation of BaseMask that encodes how
+                           many queries each sequence in the batch consists of
+            key_lengths: An implementation of BaseMask that encodes how
+                         many keys each sequence in the batch consists of
+        """
         # Extract some shapes
         N, L, H, E = queries.shape
         _, S, _, D = values.shape
@@ -98,6 +112,21 @@ class AFTSimpleAttention(Module):
 
     def forward(self, queries, keys, values, attn_mask, query_lengths,
                 key_lengths):
+        """Implements the simple Attention Free Transformer attention.
+
+        Arguments
+        ---------
+            queries: (N, L, H, E) The tensor containing the queries
+            keys: (N, S, H, E) The tensor containing the keys
+            values: (N, S, H, D) The tensor containing the values (with D == E)
+            attn_mask: An implementation of BaseMask that encodes where each
+                       query can attend to (must be all ones or lower
+                       triangular)
+            query_lengths: An implementation of BaseMask that encodes how
+                           many queries each sequence in the batch consists of
+            key_lengths: An implementation of BaseMask that encodes how
+                         many keys each sequence in the batch consists of
+        """
         # Extract some shapes
         N, L, H, E = queries.shape
         _, S, _, D = values.shape

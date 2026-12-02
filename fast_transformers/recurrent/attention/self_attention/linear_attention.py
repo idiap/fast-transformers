@@ -45,6 +45,18 @@ class RecurrentLinearAttention(Module):
         self.event_dispatcher = EventDispatcher.get(event_dispatcher)
 
     def forward(self, query, key, value, state=None, memory=None):
+        """Compute causal linear attention for a single step given the
+        recurrent state.
+
+        Arguments
+        ---------
+            query: (N, H, E) The tensor containing the query
+            key: (N, H, E) The tensor containing the key
+            value: (N, H, M) The tensor containing the value
+            state: Optional list `[Si, Zi]` containing the accumulated
+                   key-value matrix and normalizer
+            memory: **Deprecated** and replaced by `state`
+        """
         # Normalize state/memory
         state = check_state(state, memory)
 

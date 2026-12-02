@@ -125,6 +125,20 @@ class ReformerAttention(Module):
 
     def forward(self, queries, keys, values, attn_mask, query_lengths,
                 key_lengths):
+        """Implements the multihead LSH Reformer attention.
+
+        Arguments
+        ---------
+            queries: (N, L, H, E) The tensor containing the queries
+            keys: (N, L, H, E) Unused; keys are computed as normalized queries
+            values: (N, L, H, E) The tensor containing the values
+            attn_mask: An implementation of BaseMask that encodes where each
+                       query can attend to
+            query_lengths: An implementation of BaseMask that encodes how
+                           many queries each sequence in the batch consists of
+            key_lengths: An implementation of BaseMask that encodes how
+                         many keys each sequence in the batch consists of
+        """
         # Extract the dimensions of query, key, value
         N, L, H, E = queries.shape
 
