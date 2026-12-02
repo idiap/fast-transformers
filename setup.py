@@ -34,7 +34,7 @@ def cuda_toolkit_available():
     try:
         call(["nvcc"], stdout=DEVNULL, stderr=DEVNULL)
         return True
-    except FileNotFoundError:
+    except (FileNotFoundError, PermissionError):
         return False
 
 
